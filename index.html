@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile - Sem Dev</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #ffffff;
+            touch-action: pan-y;
+            background-color: #000000;
+        }
+
+        /* ====== LOADING SCREEN ====== */
+        #loadingScreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        #loadingScreen.hide {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #a764ff;
+            text-align: center;
+            padding: 0 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .loading-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+        }
+
+        .loading-bar-wrap {
+            width: 220px;
+            height: 6px;
+            background: rgba(167,100,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(167,100,255,0.3);
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #a764ff, #d946ef);
+            border-radius: 10px;
+            transition: width 0.2s ease;
+        }
+
+        .loading-percent {
+            font-size: 13px;
+            font-weight: 700;
+            color: #d946ef;
+        }
+
+        /* ====== MAIN CONTENT ====== */
+        #bgVideo {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #bgVideo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            opacity: 0;
+            display: none;
+        }
+
+        #bgVideo img.active {
+            opacity: 1;
+            display: block;
+        }
+
+        .container {
+            padding: 30px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, rgba(107, 47, 181, 0.4) 0%, rgba(139, 79, 201, 0.3) 100%);
+            border: 1px solid rgba(167, 100, 255, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(167, 100, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 75px;
+            height: 75px;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #a764ff;
+            box-shadow: 0 0 25px rgba(167, 100, 255, 0.3);
+            position: relative;
+        }
+
+        .avatar img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            opacity: 0;
+            display: none;
+        }
+
+        .avatar img.active {
+            opacity: 1;
+            display: block;
+        }
+
+        .profile-info { flex: 1; }
+
+        .profile-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-badge {
+            background: linear-gradient(90deg, #a764ff 0%, #d946ef 100%);
+            padding: 5px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(167, 100, 255, 0.3);
+        }
+
+        .live-clock {
+            font-size: 11px;
+            color: #d946ef;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid rgba(217, 70, 239, 0.3);
+        }
+
+        .video-main {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(167, 100, 255, 0.3);
+            border: 2px solid rgba(167, 100, 255, 0.5);
+        }
+
+        .video-main img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            opacity: 0;
+            display: none;
+        }
+
+        .video-main img.active {
+            opacity: 1;
+            display: block;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .action-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Sender manual centered full row */
+        .sender-manual-row {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-outline {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-filled {
+            background: linear-gradient(135deg, #d946ef 0%, #a764ff 100%);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(217, 70, 239, 0.3);
+            border: 2px solid rgba(217, 70, 239, 0.6);
+        }
+
+        .btn-small {
+            background: rgba(30, 15, 50, 0.6);
+            border: 1px solid rgba(167, 100, 255, 0.3);
+            color: #d946ef;
+            padding: 12px 40px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(167, 100, 255, 0.3);
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-small:active { transform: scale(0.95); }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .dropdown {
+            background: rgba(30, 15, 50, 0.6);
+            border: 2px solid rgba(167, 100, 255, 0.3);
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 auto 30px auto;
+            max-width: 250px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 25px rgba(167, 100, 255, 0.3);
+        }
+
+        .dropdown:active { transform: scale(0.98); }
+        .dropdown-arrow { color: #d946ef; font-size: 14px; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, rgba(26, 11, 46, 0.95) 0%, rgba(15, 5, 32, 0.95) 100%);
+            border: 2px solid rgba(167, 100, 255, 0.5);
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: 0 15px 40px rgba(167, 100, 255, 0.3);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(167, 100, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: #fff;
+            font-size: 13px;
+            margin-bottom: 20px;
+            outline: none;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .modal-input:focus { border-color: #d946ef; }
+
+        .process-log {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            height: 180px;
+            overflow-y: auto;
+            text-align: left;
+            font-family: monospace;
+            font-size: 11px;
+            color: #a764ff;
+            margin-bottom: 20px;
+            border: 1px solid rgba(167, 100, 255, 0.2);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+            word-break: break-all;
+        }
+
+        .process-log p { margin-bottom: 5px; }
+        .process-log p span { color: #d946ef; }
+
+        .status-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d946ef;
+            margin-bottom: 10px;
+        }
+
+        .random-code-display {
+            font-size: 36px;
+            font-weight: 800;
+            color: #00ff00;
+            letter-spacing: 4px;
+            margin: 20px 0;
+            font-family: monospace;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .countdown-text {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loadingScreen">
+        <div class="loading-title">Sedang mendownload tampilan,<br>harap tunggu.</div>
+        <div class="loading-bar-wrap">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+        <div class="loading-percent" id="loadingPercent">0%</div>
+        <div class="loading-sub">Kecepatan tergantung kecepatan internet anda.</div>
+    </div>
+
+    <!-- BACKGROUND VIDEO -->
+    <div id="bgVideo"></div>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="avatar-container">
+                <div class="avatar" id="avatarVideo"></div>
+            </div>
+            <div class="profile-info">
+                <div class="profile-name">
+                    
+                    Sem dev 
+                    <span class="live-clock" id="liveClock">00:00:00</span>
+                </div>
+                <div class="profile-badge">Bug Web</div>
+            </div>
+        </div>
+
+        <div class="video-main" id="mainVideo"></div>
+
+        <!-- BUG NOMOR & BUG GROUP -->
+        <div class="action-grid">
+            <div class="action-col">
+                <button class="btn btn-outline" onclick="openInputModal('nomor')">BUG NOMOR</button>
+            </div>
+            <div class="action-col">
+                <button class="btn btn-filled" onclick="openInputModal('group')">BUG GROUP</button>
+            </div>
+        </div>
+
+        <!-- SENDER MANUAL di tengah -->
+        <div class="sender-manual-row">
+            <button class="btn-small" onclick="startSenderManual()">SENDER MANUAL</button>
+        </div>
+
+        <div class="section-title">SALURAN OFFICIAL</div>
+        <a href="https://whatsapp.com/channel/0029VbCBKIkAInPt04tvCs0E" target="_blank" class="dropdown" style="text-decoration: none;">
+            <span>Buyyer ga wajib join, ga join bl</span>
+            <span class="dropdown-arrow">▼</span>
+        </a>
+    </div>
+
+    <!-- MODAL INPUT -->
+    <div class="modal-overlay" id="inputModal">
+        <div class="modal-content">
+            <div class="modal-title" id="inputModalTitle">Masukkan Target</div>
+            <input type="text" class="modal-input" id="targetInput" placeholder="Ketik di sini...">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="closeModal('inputModal')">Batal</button>
+                <button class="btn btn-filled" onclick="startProcess()">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROSES -->
+    <div class="modal-overlay" id="processModal">
+        <div class="modal-content">
+            <div class="status-text">PROSES</div>
+            <div class="process-log" id="processLog"></div>
+            <button class="btn btn-filled" id="btnSelesai" style="width: 100%; display: none;" onclick="closeModal('processModal')">Selesai</button>
+        </div>
+    </div>
+
+    <!-- MODAL SENDER MANUAL -->
+    <div class="modal-overlay" id="manualModal">
+        <div class="modal-content">
+            <div class="modal-title">Mengirim Sender Manual...</div>
+            <div class="random-code-display" id="singleCodeDisplay">--------</div>
+            <div class="countdown-text">
+                Sisa Waktu: <span id="countdownDisplay" style="color: #d946ef; font-size: 18px;">50</span> detik
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn btn-outline" id="btnKembaliManual" style="flex: 1;" onclick="closeManualModal()">Kembali</button>
+                <button class="btn btn-filled" id="btnTutupManual" style="flex: 1; display: none;" onclick="closeManualModal()">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====== JAM LIVE ======
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('liveClock').innerText = `${h}:${m}:${s}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ====== IMAGE ARRAYS ======
+
+        // Background video (unchanged)
+        const bgImagesUrl = [
+            'https://i.ibb.co.com/0p1gHCBT/0001-0.jpg', 'https://i.ibb.co.com/hFy2NPt1/0002-6.jpg', 'https://i.ibb.co.com/6xrwbsq/0003-7.jpg',
+            'https://i.ibb.co.com/tp6Ms1Gh/0004-7.jpg', 'https://i.ibb.co.com/23NQ4CGW/0005-6.jpg', 'https://i.ibb.co.com/Jw3ZxJpN/0006-7.jpg',
+            'https://i.ibb.co.com/jFdqzzq/0007-7.jpg', 'https://i.ibb.co.com/r2F5x4Kb/0008-6.jpg', 'https://i.ibb.co.com/p6pfhwh4/0009-7.jpg',
+            'https://i.ibb.co.com/zTgTw9Fy/0010-7.jpg', 'https://i.ibb.co.com/4RL0kSdX/0011-6.jpg', 'https://i.ibb.co.com/yBbYJN7G/0012-7.jpg',
+            'https://i.ibb.co.com/mVSPnVy0/0013-7.jpg', 'https://i.ibb.co.com/qY25hr42/0014-6.jpg', 'https://i.ibb.co.com/Z6vNZcrf/0015-7.jpg',
+            'https://i.ibb.co.com/M5xYhhB3/0016-7.jpg', 'https://i.ibb.co.com/pjVkQpFj/0017-6.jpg', 'https://i.ibb.co.com/6JByxrsx/0018-7.jpg',
+            'https://i.ibb.co.com/1JGNcSRY/0019-7.jpg', 'https://i.ibb.co.com/PsYGbHbR/0020-6.jpg', 'https://i.ibb.co.com/sJDg9G8M/0021-7.jpg',
+            'https://i.ibb.co.com/B2G5f8c7/0022-7.jpg', 'https://i.ibb.co.com/8LMRPL4D/0023-6.jpg', 'https://i.ibb.co.com/qM25BpsW/0024-7.jpg',
+            'https://i.ibb.co.com/JRcWv4sM/0025-7.jpg', 'https://i.ibb.co.com/wFhPsd40/0026-6.jpg', 'https://i.ibb.co.com/v4bpyDxW/0027-7.jpg',
+            'https://i.ibb.co.com/0pVc90Nf/0028-7.jpg', 'https://i.ibb.co.com/5Wjk1pks/0029-6.jpg', 'https://i.ibb.co.com/8L7YWq2F/0030-7.jpg',
+            'https://i.ibb.co.com/YF99QYm3/0031-7.jpg', 'https://i.ibb.co.com/rWcbp8j/0032-6.jpg', 'https://i.ibb.co.com/HTzbgJv3/0033-7.jpg',
+            'https://i.ibb.co.com/s9QSh6bg/0034-7.jpg', 'https://i.ibb.co.com/Gf2gqthQ/0035-6.jpg', 'https://i.ibb.co.com/cX28mR21/0036-7.jpg',
+            'https://i.ibb.co.com/5h81RCNH/0037-7.jpg', 'https://i.ibb.co.com/sMwshtN/0038-6.jpg', 'https://i.ibb.co.com/gLxdB88K/0039-7.jpg',
+            'https://i.ibb.co.com/PGtpBcQ3/0040-7.jpg', 'https://i.ibb.co.com/hjzHhbQ/0041-6.jpg', 'https://i.ibb.co.com/tT3nxxTj/0042-7.jpg',
+            'https://i.ibb.co.com/Gvk2BykV/0043-7.jpg', 'https://i.ibb.co.com/39KrgdR8/0044-6.jpg', 'https://i.ibb.co.com/fV8mdj9Q/0045-7.jpg',
+            'https://i.ibb.co.com/6c13gTR7/0046-7.jpg', 'https://i.ibb.co.com/KpnyQstP/0047-6.jpg', 'https://i.ibb.co.com/0V87dNKP/0048-7.jpg',
+            'https://i.ibb.co.com/R4yJ2b8M/0049-7.jpg', 'https://i.ibb.co.com/Tqk2QqP5/0050-6.jpg', 'https://i.ibb.co.com/LDPt7nDR/0051-7.jpg',
+            'https://i.ibb.co.com/MDD8KkB9/0052-7.jpg', 'https://i.ibb.co.com/m5wj7MMt/0053-6.jpg', 'https://i.ibb.co.com/ccVtjDt0/0054-7.jpg'
+        ];
+
+        // Avatar & Main Video — NEW IMAGES (219 frame)
+        const images = [
+            'https://i.ibb.co.com/5XzzP5fG/0001-0.jpg', 'https://i.ibb.co.com/9398RWdw/0002-6.jpg', 'https://i.ibb.co.com/LdvvHTQ0/0003-7.jpg',
+            'https://i.ibb.co.com/0VqgCzz0/0004-7.jpg', 'https://i.ibb.co.com/gZSWv7VC/0005-6.jpg', 'https://i.ibb.co.com/B5HH3kRV/0006-7.jpg',
+            'https://i.ibb.co.com/mCM7swtt/0007-7.jpg', 'https://i.ibb.co.com/MDMQP2RR/0008-6.jpg', 'https://i.ibb.co.com/67JnY1Tw/0009-7.jpg',
+            'https://i.ibb.co.com/Kpnf6twv/0010-7.jpg', 'https://i.ibb.co.com/mV8K3Lf1/0011-6.jpg', 'https://i.ibb.co.com/TDcjdJXw/0012-7.jpg',
+            'https://i.ibb.co.com/YqzhSsS/0013-7.jpg', 'https://i.ibb.co.com/FL5fDm70/0014-6.jpg', 'https://i.ibb.co.com/H64vDSN/0015-7.jpg',
+            'https://i.ibb.co.com/sp9937Ks/0016-7.jpg', 'https://i.ibb.co.com/wNL1dBP2/0017-6.jpg', 'https://i.ibb.co.com/WvMhN6yc/0018-7.jpg',
+            'https://i.ibb.co.com/k6Jzn4zq/0019-7.jpg', 'https://i.ibb.co.com/DDQ5YkVq/0020-6.jpg', 'https://i.ibb.co.com/qLTLSp2V/0021-7.jpg',
+            'https://i.ibb.co.com/twgcpw2N/0022-7.jpg', 'https://i.ibb.co.com/m5f5Vc52/0023-6.jpg', 'https://i.ibb.co.com/7tRq1QXx/0024-7.jpg',
+            'https://i.ibb.co.com/3mhbRGxy/0025-7.jpg', 'https://i.ibb.co.com/hxyHp3ys/0026-6.jpg', 'https://i.ibb.co.com/M5yTN4pg/0027-7.jpg',
+            'https://i.ibb.co.com/DHhz9SDW/0028-7.jpg', 'https://i.ibb.co.com/MkFwDGfD/0029-6.jpg', 'https://i.ibb.co.com/5hHwyDdK/0030-7.jpg',
+            'https://i.ibb.co.com/9mFt01cX/0031-7.jpg', 'https://i.ibb.co.com/svfVdtpG/0032-6.jpg', 'https://i.ibb.co.com/dyfG3Jr/0033-7.jpg',
+            'https://i.ibb.co.com/cSWxwdHv/0034-7.jpg', 'https://i.ibb.co.com/fVV3wWwB/0035-6.jpg', 'https://i.ibb.co.com/V0pXRtSs/0036-7.jpg',
+            'https://i.ibb.co.com/ksyhCNxS/0037-7.jpg', 'https://i.ibb.co.com/J1md37v/0038-6.jpg', 'https://i.ibb.co.com/YFzpwbLt/0039-7.jpg',
+            'https://i.ibb.co.com/RGFsrDTc/0040-7.jpg', 'https://i.ibb.co.com/PZGKwsb8/0041-6.jpg', 'https://i.ibb.co.com/ZR7w0yFX/0042-7.jpg',
+            'https://i.ibb.co.com/tPp8nHcc/0043-7.jpg', 'https://i.ibb.co.com/KxfsnmSD/0044-6.jpg', 'https://i.ibb.co.com/nsq88LhG/0045-7.jpg',
+            'https://i.ibb.co.com/Pz9qgVYX/0046-7.jpg', 'https://i.ibb.co.com/wZ2vWB7t/0047-6.jpg', 'https://i.ibb.co.com/vC17xxg7/0048-7.jpg',
+            'https://i.ibb.co.com/SXkVR9XN/0049-7.jpg', 'https://i.ibb.co.com/r2NXrWsB/0050-6.jpg', 'https://i.ibb.co.com/BbjggS7/0051-7.jpg',
+            'https://i.ibb.co.com/prLLxdrt/0052-7.jpg', 'https://i.ibb.co.com/9mHnkW50/0053-6.jpg', 'https://i.ibb.co.com/VpPK5gbQ/0054-7.jpg',
+            'https://i.ibb.co.com/5gVS3Nw8/0055-7.jpg', 'https://i.ibb.co.com/dsKz58y5/0056-6.jpg', 'https://i.ibb.co.com/N0SsGjW/0057-7.jpg',
+            'https://i.ibb.co.com/GQwWJyqW/0058-7.jpg', 'https://i.ibb.co.com/whhMyz44/0059-6.jpg', 'https://i.ibb.co.com/chbBd28p/0060-7.jpg',
+            'https://i.ibb.co.com/XZV9xZSS/0061-7.jpg', 'https://i.ibb.co.com/mCqy4BvZ/0062-6.jpg', 'https://i.ibb.co.com/G3W2HjR2/0063-7.jpg',
+            'https://i.ibb.co.com/CfHXX9C/0064-7.jpg', 'https://i.ibb.co.com/VWXfkZ0p/0065-6.jpg', 'https://i.ibb.co.com/C3cXJ2pJ/0066-7.jpg',
+            'https://i.ibb.co.com/7hK1617/0067-7.jpg', 'https://i.ibb.co.com/1JZzpyLs/0068-6.jpg', 'https://i.ibb.co.com/whTv9SwQ/0069-7.jpg',
+            'https://i.ibb.co.com/7JF8x9gm/0070-7.jpg', 'https://i.ibb.co.com/qL8RPGCk/0071-6.jpg', 'https://i.ibb.co.com/s9ZJR9tc/0072-7.jpg',
+            'https://i.ibb.co.com/1tLPrQ61/0073-7.jpg', 'https://i.ibb.co.com/TMQsQC6M/0074-6.jpg', 'https://i.ibb.co.com/bjQZ2Nv4/0075-7.jpg',
+            'https://i.ibb.co.com/27cDKpqG/0076-7.jpg', 'https://i.ibb.co.com/gMZVkhgp/0077-6.jpg', 'https://i.ibb.co.com/d4vbT4Nt/0078-7.jpg',
+            'https://i.ibb.co.com/Hp9s4MML/0079-7.jpg', 'https://i.ibb.co.com/TMB7PY72/0080-6.jpg', 'https://i.ibb.co.com/0yQwVtRx/0081-7.jpg',
+            'https://i.ibb.co.com/zhpLDzM9/0082-7.jpg', 'https://i.ibb.co.com/ks6G23Dy/0083-6.jpg', 'https://i.ibb.co.com/JF5pPnKQ/0084-7.jpg',
+            'https://i.ibb.co.com/7xpKqHzP/0085-7.jpg', 'https://i.ibb.co.com/DfcG9tCQ/0086-6.jpg', 'https://i.ibb.co.com/Q7xyRzWN/0087-7.jpg',
+            'https://i.ibb.co.com/twj7jmbC/0088-7.jpg', 'https://i.ibb.co.com/MxKQtF2D/0089-6.jpg', 'https://i.ibb.co.com/GSnJNhV/0090-7.jpg',
+            'https://i.ibb.co.com/VpPX0hTX/0091-7.jpg', 'https://i.ibb.co.com/8gsJ2RRK/0092-6.jpg', 'https://i.ibb.co.com/ccK0DLS5/0093-7.jpg',
+            'https://i.ibb.co.com/Lh55PL6f/0094-7.jpg', 'https://i.ibb.co.com/pvCbZXhT/0095-6.jpg', 'https://i.ibb.co.com/1fTzrmwB/0096-7.jpg',
+            'https://i.ibb.co.com/XZHxy02y/0097-7.jpg', 'https://i.ibb.co.com/DgRJKpzZ/0098-6.jpg', 'https://i.ibb.co.com/1fbkK6Sj/0099-7.jpg',
+            'https://i.ibb.co.com/fGtFs7HH/0100-7.jpg', 'https://i.ibb.co.com/HL8kCxbh/0101-6.jpg', 'https://i.ibb.co.com/27C64H1c/0102-7.jpg',
+            'https://i.ibb.co.com/B56Bz9wt/0103-7.jpg', 'https://i.ibb.co.com/wN1NRhG7/0104-6.jpg', 'https://i.ibb.co.com/05pJgvJ/0105-7.jpg',
+            'https://i.ibb.co.com/B5V8wMS1/0106-7.jpg', 'https://i.ibb.co.com/nMNvx74d/0107-6.jpg', 'https://i.ibb.co.com/6R9DM5fx/0108-7.jpg',
+            'https://i.ibb.co.com/nMbsjhTF/0109-7.jpg', 'https://i.ibb.co.com/qFy3ty0Q/0110-6.jpg', 'https://i.ibb.co.com/4wjXcrRJ/0111-7.jpg',
+            'https://i.ibb.co.com/FL8SrkYR/0112-7.jpg', 'https://i.ibb.co.com/HT2YVYV5/0113-6.jpg', 'https://i.ibb.co.com/TdppNGQ/0114-7.jpg',
+            'https://i.ibb.co.com/ZzNSp12k/0115-7.jpg', 'https://i.ibb.co.com/pBy2FLsM/0116-6.jpg', 'https://i.ibb.co.com/Xrrmyjrf/0117-7.jpg',
+            'https://i.ibb.co.com/bRWyQ4wm/0118-7.jpg', 'https://i.ibb.co.com/207FpK2G/0119-6.jpg', 'https://i.ibb.co.com/1tYZcZ3X/0120-7.jpg',
+            'https://i.ibb.co.com/RTd2Ymgh/0121-7.jpg', 'https://i.ibb.co.com/Mx00dKBY/0122-6.jpg', 'https://i.ibb.co.com/MDF6w7JV/0123-7.jpg',
+            'https://i.ibb.co.com/67HPQLdP/0124-6.jpg', 'https://i.ibb.co.com/39NYMCcJ/0125-7.jpg', 'https://i.ibb.co.com/GQgDc11s/0126-7.jpg',
+            'https://i.ibb.co.com/7xvqZ7Z6/0127-7.jpg', 'https://i.ibb.co.com/xKkPFNkx/0128-6.jpg', 'https://i.ibb.co.com/7d7LP9kn/0129-7.jpg',
+            'https://i.ibb.co.com/7xPx3rmj/0130-7.jpg', 'https://i.ibb.co.com/kgyNR1s7/0131-6.jpg', 'https://i.ibb.co.com/w8PLgJ3/0132-7.jpg',
+            'https://i.ibb.co.com/cn7s4gY/0133-7.jpg', 'https://i.ibb.co.com/q3VnWznb/0134-6.jpg', 'https://i.ibb.co.com/wN4SGVBr/0135-7.jpg',
+            'https://i.ibb.co.com/xt9mKkfh/0136-7.jpg', 'https://i.ibb.co.com/XkVDMx3w/0137-6.jpg', 'https://i.ibb.co.com/twX8XHVq/0138-7.jpg',
+            'https://i.ibb.co.com/Fbqr5xpM/0139-7.jpg', 'https://i.ibb.co.com/svKnL6Ny/0140-6.jpg', 'https://i.ibb.co.com/NdbfTGZ7/0141-7.jpg',
+            'https://i.ibb.co.com/KjnqwPRP/0142-7.jpg', 'https://i.ibb.co.com/90wZYFQ/0143-6.jpg', 'https://i.ibb.co.com/0V1z4hx9/0144-7.jpg',
+            'https://i.ibb.co.com/pNTh42B/0145-7.jpg', 'https://i.ibb.co.com/tp0QDtcJ/0146-6.jpg', 'https://i.ibb.co.com/Tx9rYGcM/0147-7.jpg',
+            'https://i.ibb.co.com/LzXXJDWK/0148-7.jpg', 'https://i.ibb.co.com/d0W3XpTM/0149-6.jpg', 'https://i.ibb.co.com/WpRfX7cG/0150-7.jpg',
+            'https://i.ibb.co.com/5X5LXT63/0151-7.jpg', 'https://i.ibb.co.com/MyJxP4yC/0152-6.jpg', 'https://i.ibb.co.com/8DLSkJBS/0153-7.jpg',
+            'https://i.ibb.co.com/fVTx9fsT/0154-7.jpg', 'https://i.ibb.co.com/99NHch81/0155-6.jpg', 'https://i.ibb.co.com/Y7qMSyXP/0156-7.jpg',
+            'https://i.ibb.co.com/fVMFfNgf/0157-7.jpg', 'https://i.ibb.co.com/vv6kVnxp/0158-6.jpg', 'https://i.ibb.co.com/bxW0X3S/0159-7.jpg',
+            'https://i.ibb.co.com/tV876rt/0160-7.jpg', 'https://i.ibb.co.com/3myPXHqj/0161-6.jpg', 'https://i.ibb.co.com/q38jcznv/0162-7.jpg',
+            'https://i.ibb.co.com/MxdVF70v/0163-7.jpg', 'https://i.ibb.co.com/tMQMFkjp/0164-6.jpg', 'https://i.ibb.co.com/HLhbT1cG/0165-7.jpg',
+            'https://i.ibb.co.com/Gv1jxwpW/0170-6.jpg', 'https://i.ibb.co.com/9kKZYrH2/0171-7.jpg', 'https://i.ibb.co.com/NdNnmDXg/0172-7.jpg',
+            'https://i.ibb.co.com/9msBQ7DP/0173-6.jpg', 'https://i.ibb.co.com/5xx8rHfx/0174-7.jpg', 'https://i.ibb.co.com/39T7sXjp/0175-7.jpg',
+            'https://i.ibb.co.com/ksc2kGVp/0176-6.jpg', 'https://i.ibb.co.com/jZqqH4LS/0177-7.jpg', 'https://i.ibb.co.com/5gBTKsHv/0178-7.jpg',
+            'https://i.ibb.co.com/x81NbJNH/0179-6.jpg', 'https://i.ibb.co.com/GQcKtFfz/0180-7.jpg', 'https://i.ibb.co.com/tphJnYPh/0181-7.jpg',
+            'https://i.ibb.co.com/yFS6XmMP/0182-6.jpg', 'https://i.ibb.co.com/wZWYkNqm/0184-7.jpg', 'https://i.ibb.co.com/DfLHrvq5/0183-7.jpg',
+            'https://i.ibb.co.com/Xr3PZ2Yp/0185-6.jpg', 'https://i.ibb.co.com/Dg7mBRS1/0186-7.jpg', 'https://i.ibb.co.com/4wKCZc0q/0187-7.jpg',
+            'https://i.ibb.co.com/Ldv0KW6C/0188-6.jpg', 'https://i.ibb.co.com/pjCjpmcr/0189-7.jpg', 'https://i.ibb.co.com/k2LCyZRy/0190-7.jpg',
+            'https://i.ibb.co.com/Kcf9YMT7/0191-6.jpg', 'https://i.ibb.co.com/35yFLCc6/0192-7.jpg', 'https://i.ibb.co.com/ZpnSc5pH/0193-7.jpg',
+            'https://i.ibb.co.com/hx5JZfgY/0194-6.jpg', 'https://i.ibb.co.com/1GrkXbjr/0195-7.jpg', 'https://i.ibb.co.com/DHkTHdwN/0196-7.jpg',
+            'https://i.ibb.co.com/WN92VHN5/0197-6.jpg', 'https://i.ibb.co.com/DDP9vyks/0198-7.jpg', 'https://i.ibb.co.com/CcLxnTD/0199-7.jpg',
+            'https://i.ibb.co.com/h1JhHsyK/0200-6.jpg', 'https://i.ibb.co.com/394GdnM2/0201-7.jpg', 'https://i.ibb.co.com/7srZb1T/0202-7.jpg',
+            'https://i.ibb.co.com/WNxh3RgN/0203-6.jpg', 'https://i.ibb.co.com/d4zszmY9/0204-7.jpg', 'https://i.ibb.co.com/prLtWtZg/0205-7.jpg',
+            'https://i.ibb.co.com/9Qj7k9D/0206-6.jpg', 'https://i.ibb.co.com/N2hKFrW0/0207-7.jpg', 'https://i.ibb.co.com/vCbcHyHK/0208-7.jpg',
+            'https://i.ibb.co.com/WpkkftGT/0209-6.jpg', 'https://i.ibb.co.com/ccRqrmNX/0210-7.jpg', 'https://i.ibb.co.com/2YyxskXy/0211-7.jpg',
+            'https://i.ibb.co.com/LzR6bFBc/0212-6.jpg', 'https://i.ibb.co.com/0ykGd80R/0213-7.jpg', 'https://i.ibb.co.com/Lhq3V1sd/0214-7.jpg',
+            'https://i.ibb.co.com/pBgBG0hx/0215-6.jpg', 'https://i.ibb.co.com/LL4KGwX/0216-7.jpg', 'https://i.ibb.co.com/F49dG1Y9/0217-7.jpg',
+            'https://i.ibb.co.com/RGM9mKwP/0218-6.jpg', 'https://i.ibb.co.com/VWQNWZKs/0219-7.jpg', 'https://i.ibb.co.com/4ZnRSh8h/0220-7.jpg',
+            'https://i.ibb.co.com/k2LP2xkx/0221-6.jpg', 'https://i.ibb.co.com/93wgnBq4/0222-7.jpg', 'https://i.ibb.co.com/QFm6Yw1c/0223-7.jpg'
+        ];
+
+        // ====== LOADING SCREEN LOGIC ======
+        const loadingScreen = document.getElementById('loadingScreen');
+        const loadingBar = document.getElementById('loadingBar');
+        const loadingPercent = document.getElementById('loadingPercent');
+
+        let loadedCount = 0;
+        const totalToLoad = images.length; // track main images only
+
+        function onImageLoaded() {
+            loadedCount++;
+            const pct = Math.round((loadedCount / totalToLoad) * 100);
+            loadingBar.style.width = pct + '%';
+            loadingPercent.innerText = pct + '%';
+            if (loadedCount >= totalToLoad) {
+                setTimeout(() => {
+                    loadingScreen.classList.add('hide');
+                    setTimeout(() => { loadingScreen.style.display = 'none'; }, 500);
+                    playSlideshows();
+                }, 200);
+            }
+        }
+
+        // ====== BUILD DOM ELEMENTS ======
+        const bgVideoContainer = document.getElementById('bgVideo');
+        let bgCurrentIndex = 0;
+        let bgImgElements = [];
+
+        bgImagesUrl.forEach((src, index) => {
+            const img = document.createElement('img');
+            img.src = src;
+            if (index === 0) img.classList.add('active');
+            bgVideoContainer.appendChild(img);
+            bgImgElements.push(img);
+        });
+
+        const mainVideo = document.getElementById('mainVideo');
+        const avatarVideo = document.getElementById('avatarVideo');
+        let currentIndex = 0;
+        let mainImgElements = [];
+        let avatarImgElements = [];
+
+        images.forEach((src, index) => {
+            const mainImg = document.createElement('img');
+            mainImg.src = src;
+            if (index === 0) mainImg.classList.add('active');
+            mainImg.addEventListener('load', onImageLoaded);
+            mainImg.addEventListener('error', onImageLoaded); // tetap lanjut kalau error
+            mainVideo.appendChild(mainImg);
+            mainImgElements.push(mainImg);
+
+            const avatarImg = document.createElement('img');
+            avatarImg.src = src;
+            if (index === 0) avatarImg.classList.add('active');
+            avatarVideo.appendChild(avatarImg);
+            avatarImgElements.push(avatarImg);
+        });
+
+        // ====== SLIDESHOW ======
+        function playSlideshows() {
+            setInterval(() => {
+                mainImgElements[currentIndex].classList.remove('active');
+                avatarImgElements[currentIndex].classList.remove('active');
+                currentIndex = (currentIndex + 1) % images.length;
+                mainImgElements[currentIndex].classList.add('active');
+                avatarImgElements[currentIndex].classList.add('active');
+            }, 67);
+
+            setInterval(() => {
+                bgImgElements[bgCurrentIndex].classList.remove('active');
+                bgCurrentIndex = (bgCurrentIndex + 1) % bgImagesUrl.length;
+                bgImgElements[bgCurrentIndex].classList.add('active');
+            }, 67);
+        }
+
+        document.addEventListener('gesturestart', e => e.preventDefault());
+
+        // ====== MODAL & BUG LOGIC ======
+        function openInputModal(type) {
+            const title = document.getElementById('inputModalTitle');
+            const input = document.getElementById('targetInput');
+            if (type === 'nomor') {
+                title.innerText = 'Masukan nomor telepon si penipu';
+                input.placeholder = 'Contoh: 081234567890';
+            } else if (type === 'group') {
+                title.innerText = 'Masukan link grup para banci';
+                input.placeholder = 'Contoh: https://chat.whatsapp.com/...';
+            }
+            input.value = '';
+            document.getElementById('inputModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function startProcess() {
+            const inputVal = document.getElementById('targetInput').value;
+            if (!inputVal.trim()) { alert('Tolong isi datanya dulu!'); return; }
+            closeModal('inputModal');
+            document.getElementById('processModal').classList.add('active');
+            const logBox = document.getElementById('processLog');
+            logBox.innerHTML = '<p>Menyiapkan koneksi ke server...</p>';
+            document.getElementById('btnSelesai').style.display = 'none';
+            let bugCount = 1;
+            const maxBugs = 39;
+            function sendNextBug() {
+                if (bugCount > maxBugs) {
+                    logBox.innerHTML += `<p style="color: #00ff00; font-weight: bold; margin-top: 10px;">PROSES SELESAI!</p>`;
+                    logBox.scrollTop = logBox.scrollHeight;
+                    document.getElementById('btnSelesai').style.display = 'block';
+                    return;
+                }
+                const randomSeconds = (Math.random() * 3.5 + 0.5).toFixed(1);
+                setTimeout(() => {
+                    logBox.innerHTML += `<p>> Mengirim bug ke-${bugCount} <span>(${randomSeconds.replace('.', ',')} detik)</span>... [BERHASIL]</p>`;
+                    logBox.scrollTop = logBox.scrollHeight;
+                    bugCount++;
+                    sendNextBug();
+                }, randomSeconds * 1000);
+            }
+            setTimeout(sendNextBug, 1000);
+        }
+
+        // ====== SENDER MANUAL ======
+        let countdownInterval;
+
+        function generateRandom8Digit() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 8; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+            return result;
+        }
+
+        function startSenderManual() {
+            document.getElementById('manualModal').classList.add('active');
+            const codeDisplay = document.getElementById('singleCodeDisplay');
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            const btnTutup = document.getElementById('btnTutupManual');
+            const btnKembali = document.getElementById('btnKembaliManual');
+            btnTutup.style.display = 'none';
+            btnKembali.style.display = 'flex';
+            codeDisplay.style.color = '#00ff00';
+            let timeLeft = 50;
+            countdownDisplay.innerText = timeLeft;
+            codeDisplay.innerText = generateRandom8Digit();
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                countdownDisplay.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownDisplay.innerText = '0';
+                    codeDisplay.style.color = '#d946ef';
+                    btnKembali.style.display = 'none';
+                    btnTutup.style.display = 'flex';
+                }
+            }, 1000);
+        }
+
+        function closeManualModal() {
+            clearInterval(countdownInterval);
+            closeModal('manualModal');
+        }
+    </script>
+</body>
+</html>
